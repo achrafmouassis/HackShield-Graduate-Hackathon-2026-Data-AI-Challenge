@@ -255,15 +255,24 @@ def main():
     mode.add_argument("--evidence-store", action="store_true", help="Extract and validate an EvidenceStore.")
     mode.add_argument("--validate-evidence", type=Path, metavar="FILE",
                       help="Validate a saved EvidenceStore against the original dossier.")
+    mode.add_argument("--decide", action="store_true",
+                      help="Assess coverage and risk from a source-verified EvidenceStore.")
+    parser.add_argument("--contract", type=Path,
+                        help="Contract Markdown to use with --decide (defaults to the supplied synthetic contract).")
     parser.add_argument("--crop-evidence", nargs=2, metavar=("EVIDENCE_ID", "OUTPUT_PNG"),
                         help="Save the OCR citation region while validating a saved EvidenceStore.")
     args = parser.parse_args()
     if args.crop_evidence and not args.validate_evidence:
         parser.error("--crop-evidence requires --validate-evidence.")
+    if args.contract and not args.decide:
+        parser.error("--contract requires --decide.")
     try:
         result = ingest(dataset=args.dataset, folder=args.folder, claim_id=args.claim_id)
         if args.evidence_store or args.validate_evidence:
             result = run_evidence_mode(result, args.validate_evidence, args.crop_evidence)
+        elif args.decide:
+            contract = args.contract or DEFAULT_DATASET / "contracts" / "auto-policy-synthetic.md"
+            result = run_decision_mode(result, input_path(contract))
     except InputError as error:
         parser.exit(2, f"Error: {error}\n")
     print(json.dumps(result, indent=2))
@@ -289,6 +298,33 @@ def run_evidence_mode(intake, validate_path, crop):
                 image.save(stream, format="PNG")
         return store
     except (EvidenceError, OSError) as error:
+        raise InputError(str(error)) from error
+
+
+def run_decision_mode(intake, contract):
+    try:
+        from arbitration import ArbitrationError, arbitrate
+        from decision_evidence import prepare_decision_evidence
+        from evidence_store import EvidenceError, validate_schema
+    except ImportError as error:
+        raise InputError("Decision dependencies are unavailable. Install requirements.txt.") from error
+    try:
+        store = prepare_decision_evidence(intake, contract)
+        result = arbitrate(store)
+        store["fraud"] = {
+            "score": result["fraud_score"],
+            "signals": [signal["rule"] for signal in result["fraud_signals"]],
+            "details": result["fraud_signals"],
+            "risk_level": result["fraud_risk"],
+        }
+        store["consistency"] = {
+            "status": "inconsistent" if result["fraud_signals"] else
+            "ambiguous" if result["needs_human_review"] else "consistent",
+            "issues": [item["reason"] for item in result["review_requests"]],
+        }
+        validate_schema(store)
+        return {**result, "evidence_store": store}
+    except (EvidenceError, ArbitrationError) as error:
         raise InputError(str(error)) from error
 
 
