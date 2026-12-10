@@ -242,9 +242,12 @@ def compare_quote(fields, group, incident, ref, event):
     exact_scope = bool(declared_scope and quote_scope and canonical(value(declared_scope)) == canonical(value(quote_scope)))
     timing = ("unverified" if not quote_date else "predates_incident"
               if value(quote_date) < value(incident) else "on_or_after_incident")
+    role_facts = group["estimate_role"]
+    role_values = {value(fact) for fact in role_facts}
+    role = next(iter(role_values)) if len(role_values) == 1 else "uncertain"
     comparison_facts = [incident, *group["estimate_date"], *fields["declared_amount"], total, description,
                         *fields["declared_repair_scope"], *group["estimate_repair_scope"],
-                        *fields["vehicle"], *group["estimate_vehicle"], *fee_facts]
+                        *fields["vehicle"], *group["estimate_vehicle"], *fee_facts, *role_facts]
     review = {
         "source_ref": ref, "incident_date": value(incident), "estimate_date": value(quote_date),
         "declared_amounts": [value(fact) for fact in fields["declared_amount"]], "estimate_total": value(total),
@@ -255,6 +258,14 @@ def compare_quote(fields, group, incident, ref, event):
         "amount_comparison": "not_comparable", "amount_comparison_reasons": [],
         "evidence_ids": evidence_ids(comparison_facts),
     }
+    if role_facts:
+        review["estimate_role"] = role
+        if role == "historical":
+            review["role_explanation"] = "This estimate identifies itself as historical reference only."
+            review["amount_comparison_reasons"].append("The quote is historical and does not establish the current repair base.")
+        elif role == "uncertain":
+            review["role_explanation"] = "The stated purpose of this estimate is unclear or conflicting."
+            review["amount_comparison_reasons"].append("The scope of use of this quote for the current claim is unverified.")
     if not same_currency:
         review["amount_comparison_reasons"].append("The currencies are different or unverified.")
     if vehicle not in {"matched", "not_recorded"}:
@@ -268,13 +279,16 @@ def compare_quote(fields, group, incident, ref, event):
     if not form_amount or not total:
         review["amount_comparison_reasons"].append("A unique amount is unavailable on one side.")
     date_signal, amount_signal = None, None
-    if (event == "collision" and total and timing == "predates_incident"
+    if (event == "collision" and total and timing == "predates_incident" and role != "historical"
             and vehicle not in {"mismatch", "conflicting_identifiers"} and scope != "mismatch"):
+        verification = "Verify both dates and check whether the estimate belongs to this incident or to earlier repairs."
+        if role_facts and role == "uncertain":
+            verification += " Confirm the purpose stated on this estimate."
         date_signal = signal(
-            "estimate_predates_incident", TIMING_WEIGHT, [incident, quote_date, description, quote_scope],
+            "estimate_predates_incident", TIMING_WEIGHT, [incident, quote_date, description, quote_scope, *role_facts],
             f"The submitted estimate is dated {value(quote_date)} and the declared incident is dated {value(incident)}. "
             "An estimate already issued could describe earlier damage.",
-            "Verify both dates and check whether the estimate belongs to this incident or to earlier repairs.",
+            verification,
         )
     if not review["amount_comparison_reasons"]:
         declared, quoted = (Decimal(value(item)["amount"]) for item in (form_amount, total))

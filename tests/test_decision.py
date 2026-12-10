@@ -114,6 +114,66 @@ class DecisionTests(unittest.TestCase):
         self.assertIn("Engine failure without a collision.", original_passages)
         self.assertIsNone(output["payment"])
 
+    def test_historical_estimate_keeps_its_own_date_and_citations_after_renaming(self):
+        folder, claim = self.dossier()
+        original = folder / "repair-estimate.txt"
+        history = folder / "supplement.txt"
+        passage = "Historical repair quote attached for history only. A separate estimate covers the current incident."
+        history.write_text(original.read_text(encoding="utf-8").replace("2026-11-18", "2026-10-05")
+                           + "\n" + passage, encoding="utf-8")
+        claim["attachments"].append(history.name)
+        self.save_claim(folder, claim)
+        output = self.decide("--folder", folder)
+        self.assertEqual((output["coverage_decision"], output["route"], output["fraud_score"]),
+                         ("undetermined", "human_review", 0))
+        self.assertEqual({row["estimate_date"] for row in output["estimate_checks"]},
+                         {"2026-11-18", "2026-10-05"})
+        request = next(item for item in output["review_requests"] if "historical reference" in item["reason"])
+        self.assertIn(history.name, request["reason"])
+        facts = [fact for fact in output["evidence_store"]["evidences"]
+                 if fact["evidence_id"] in request["evidence_ids"] and Path(fact["source_ref"]) == history]
+        self.assertIn(passage, [fact["attributes"]["original_passage"] for fact in facts])
+        self.assertIn("2026-10-05", [fact["attributes"]["value"] for fact in facts])
+        for old, new in ((original, "work.txt"), (history, "quote.txt")):
+            old.rename(folder / new)
+            claim["attachments"][claim["attachments"].index(old.name)] = new
+        claim["attachments"].reverse()
+        self.save_claim(folder, claim)
+        reordered = self.decide("--folder", folder)
+        for key in ("coverage_decision", "route", "fraud_score", "fraud_signals", "payment"):
+            self.assertEqual(reordered[key], output[key])
+
+    def test_ambiguous_role_is_cited_and_requires_document_specific_review(self):
+        folder, _ = self.dossier()
+        estimate = folder / "repair-estimate.txt"
+        text = estimate.read_text(encoding="utf-8")
+        role = "\nQuote purpose: Historical or current repairs\n"
+        estimate.write_text(text + role, encoding="utf-8")
+        output = self.decide("--folder", folder)
+        self.assertEqual(output["route"], "human_review")
+        self.assertEqual(output["estimate_checks"][0]["estimate_role"], "uncertain")
+        self.assertIn(estimate.name, output["review_requests"][0]["reason"])
+        estimate.write_text(text.replace("2026-11-18", "2026-11-02") + role, encoding="utf-8")
+        output = self.decide("--folder", folder)
+        self.assertEqual((output["route"], output["fraud_score"]), ("fraud_review", 0.75))
+        signal = output["fraud_signals"][0]
+        self.assertIn("Confirm the purpose", signal["verification_requested"])
+
+    def test_other_piece_and_keyword_do_not_explain_an_earlier_quote(self):
+        folder, claim = self.dossier()
+        main = folder / "repair-estimate.txt"
+        main.write_text(main.read_text(encoding="utf-8").replace("2026-11-18", "2026-11-02")
+                        + "\nPrevious deposit checked against the archive.\n", encoding="utf-8")
+        note = folder / "context.txt"
+        note.write_text("Historical repair estimate attached for history only.\n", encoding="utf-8")
+        claim["attachments"].append(note.name)
+        self.save_claim(folder, claim)
+        output = self.decide("--folder", folder)
+        self.assertEqual((output["route"], output["fraud_score"]), ("fraud_review", 0.75))
+        self.assertEqual(output["fraud_signals"][0]["rule"], "estimate_predates_incident")
+        by_id = {fact["evidence_id"]: fact for fact in output["evidence_store"]["evidences"]}
+        self.assertNotIn(note, {Path(by_id[key]["source_ref"]) for key in output["fraud_signals"][0]["evidence_ids"]})
+
     def test_changing_only_claim_id_preserves_business_decision(self):
         folder, _ = self.dossier()
         first = self.decide("--folder", folder)

@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from PIL import Image
+from reportlab.pdfgen import canvas
 
 from tests.document_fixtures import SCAN_TOTAL, TEXT_TOTAL, make_documents
 
@@ -86,6 +87,43 @@ class DocumentEvidenceTests(unittest.TestCase):
         self.assertEqual(facts["declared_amount"]["attributes"]["value"]["amount"], "1850")
         self.assertEqual(output["consistency"]["status"], "inconsistent")
         self.assertEqual(facts["vehicle"]["attributes"]["value"], "VC-TEST")
+
+    def test_english_tax_included_total_keeps_native_page_and_original_line(self):
+        path = self.work / "english.pdf"
+        passage = "Total tax included: 2,634.72 EUR"
+        pdf = canvas.Canvas(str(path))
+        pdf.drawString(70, 700, "Subtotal: EUR 2,200.00")
+        pdf.drawString(70, 680, "VAT: EUR 434.72")
+        pdf.showPage()
+        pdf.drawString(70, 650, "Deposit: EUR 180.00")
+        pdf.drawString(70, 630, passage)
+        pdf.save()
+        folder = self.dossier(path)
+        output = self.extract("--folder", folder)
+        facts = facts_by_field(output)
+        total = facts["estimate_total_ttc"]["attributes"]
+        self.assertEqual(total["value"], {"amount": "2634.72", "currency": "EUR"})
+        self.assertEqual(total["original_passage"], passage)
+        self.assertEqual(total["location"], {"page": 2, "line": 2, "method": "pdf_text"})
+        for field in ("estimate_subtotal_ht", "estimate_tax", "estimate_deposit"):
+            self.assertIn(field, facts)
+        total["location"]["line"] = 1
+        self.validate_tampering(folder, output, "cited passage does not support the field and value")
+
+    def test_tax_inclusive_text_layout_and_negative_tax_wording(self):
+        path = self.work / "english.txt"
+        negative = ("Total tax not included: EUR 6,900.00\n"
+                    "Total excluding tax: EUR 6,900.00\n"
+                    "Grand Total excluding tax: EUR 6,900.00\n")
+        path.write_text(negative, encoding="utf-8")
+        folder = self.dossier(path)
+        self.assertNotIn("estimate_total_ttc", facts_by_field(self.extract("--folder", folder)))
+        passage = "Tax-inclusive total = GBP 7,123.09"
+        path.write_text("\n" + negative + passage, encoding="utf-8")
+        total = facts_by_field(self.extract("--folder", folder))["estimate_total_ttc"]["attributes"]
+        self.assertEqual(total["value"], {"amount": "7123.09", "currency": "GBP"})
+        self.assertEqual(total["original_passage"], passage)
+        self.assertEqual(total["location"], {"page": 1, "line": 5, "method": "txt"})
 
     def test_real_scanned_pdf_with_verified_crop(self):
         folder = self.dossier(self.fixtures["scan.pdf"])

@@ -1,0 +1,55 @@
+{
+  "annotation_source": "Codex-authored synthetic cases and labels, fixed before inference",
+  "cases": [
+    {
+      "name": "taxes-included",
+      "declared_amount_eur": 6421.35,
+      "pieces": [["worksheet.txt", "Estimate date: 2026-11-19", "Subtotal: EUR 5,500.00", "VAT: EUR 921.35", "Deposit: EUR 87.00", "Total taxes included: EUR 6,421.35"]],
+      "totals": [["worksheet.txt", "6421.35", 7]],
+      "expected": ["covered", "automatic", 0],
+      "reason": "The post-incident estimate separates the tax-inclusive total from the deposit and pre-tax amount."
+    },
+    {
+      "name": "tax-excluded",
+      "declared_amount_eur": 2940.10,
+      "pieces": [["invoice.txt", "Estimate date: 2026-11-20", "Invoice total excluding VAT: EUR 2,940.10", "Total VAT not included: EUR 2,940.10"]],
+      "totals": [],
+      "expected": ["undetermined", "human_review", 0],
+      "reason": "Both amount labels exclude tax, so the file cannot establish an eligible gross repair base."
+    },
+    {
+      "name": "archive-first",
+      "declared_amount_eur": 3347.25,
+      "pieces": [["document-z.txt", "Quote purpose: Reference only (prior repairs)", "Quote date: 2026-07-07", "Gross total: 1,175.60 EUR"],
+                 ["document-a.txt", "Estimate role: Current incident", "Quote date: 2026-11-21", "Tax-inclusive total = EUR 3,347.25"]],
+      "totals": [["document-z.txt", "1175.60", 5], ["document-a.txt", "3347.25", 5]],
+      "expected": ["undetermined", "human_review", 0],
+      "reason": "The earlier estimate is explicitly for prior repairs. A handler should check the applicable estimate while both originals stay available."
+    },
+    {
+      "name": "other-document",
+      "declared_amount_eur": 4076.30,
+      "pieces": [["letter.txt", "Document purpose: Archive only"],
+                 ["quote.txt", "Quote date: 2026-08-22", "Prior payments are listed in the archive.", "Total with tax: EUR 4,076.30"]],
+      "totals": [["quote.txt", "4076.30", 5]],
+      "expected": ["undetermined", "fraud_review", 0.75],
+      "reason": "The statement on a separate piece and the mention of prior payments do not explain the submitted estimate's date."
+    },
+    {
+      "name": "two-gross-totals",
+      "declared_amount_eur": 2719.44,
+      "pieces": [["figures.txt", "Quote date: 2026-11-22", "Total including VAT: EUR 2,719.44", "Gross total: EUR 2,917.44"]],
+      "totals": [],
+      "expected": ["undetermined", "human_review", 0],
+      "reason": "Two incompatible gross totals are shown in a single quote with no basis to select one."
+    },
+    {
+      "name": "uncertain-role",
+      "declared_amount_eur": 3184.62,
+      "pieces": [["details.txt", "Estimate purpose: Maybe previously quoted work", "Estimate date: 2026-11-23", "Total tax included: EUR 3,184.62"]],
+      "totals": [["details.txt", "3184.62", 5]],
+      "expected": ["undetermined", "human_review", 0],
+      "reason": "The total is authentic, but the stated purpose leaves its applicability to this incident unclear."
+    }
+  ]
+}

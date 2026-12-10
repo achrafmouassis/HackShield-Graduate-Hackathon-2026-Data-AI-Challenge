@@ -1,5 +1,7 @@
 # Live demonstration and independent synthetic evaluation
 
+The tables below record the original frozen evaluation before the two corrections. Re-running the same plan on the current engine is a regression replay. The corrected results and the separately frozen new cases are reported in [Correction evaluation](CORRECTION_EVALUATION.md).
+
 ## Live evidence walkthrough
 
 Start from the repository root with `py -3.14 .\demo.py`. The demo invokes the same `vericlaim.py --decide` entry point as the tests and measurements whenever a case is selected or refreshed.

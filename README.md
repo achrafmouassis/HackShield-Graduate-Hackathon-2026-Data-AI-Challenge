@@ -61,7 +61,7 @@ The language list must include `eng`. A non-default executable path can be set t
 Invoke-Item -LiteralPath .\reports\VeriClaim-Final-Report.pdf
 ```
 
-The [jury report](reports/VeriClaim-Final-Report.pdf), [recorded evaluation counts](reports/Recorded-Evaluation.json), [frozen expectations](evaluation/holdout_plan.json), and [evaluation walkthrough](INDEPENDENT_EVALUATION.md) cover the reported results. The regenerated `results/jury-evaluation/` contains local source paths, generated synthetic pieces and raw run outputs. Use those current paths to inspect citations on your machine.
+The [jury report](reports/VeriClaim-Final-Report.pdf), [recorded evaluation counts](reports/Recorded-Evaluation.json), [frozen expectations](evaluation/holdout_plan.json), and [evaluation walkthrough](INDEPENDENT_EVALUATION.md) cover the original results. Running those commands with the corrected engine produces a regression replay. See the [correction evaluation](CORRECTION_EVALUATION.md) for the comparison and the new synthetic cases. The regenerated directory contains local source paths, generated pieces and raw CLI outputs.
 
 ### What can be reproduced
 
@@ -133,6 +133,7 @@ $total = ($store | ConvertFrom-Json).evidences | Where-Object {
 - Monetary values use decimal strings plus a separate currency code. Form and estimate amounts remain separately cited. The tax-inclusive total, subtotal, tax, deposit and balance are distinct fields. The schema's `pdf` source type also serves as the document category for TXT, whose method is recorded as `txt`.
 - `documents.total_selection` records a selected, ambiguous or abstained total. Only a selected total enters the observations as `estimate_total_ttc`. The required `fraud.score` field carries a schema placeholder of `0` with `fraud.status: "not_assessed"`. Intake and extraction do not assess coverage or fraud.
 - The selector uses explicit French and English labels on the same line as the value. A separate currency header or an unspecified `$` cannot establish currency. PDF pages with embedded text use that layer, so a mixed page with native text and a raster-only total can be missed.
+- English examples include `Total tax included`, `Total including VAT` and `Tax-inclusive total`. Tax-exclusive lines cannot justify an eligible gross amount. Distinct plausible gross totals require clarification.
 
 ### Run cumulative regression and the comparison
 
@@ -151,6 +152,8 @@ The OCR checks require Tesseract and do not skip when it is unavailable. See the
 ```
 
 The output includes the coverage decision, route, risk level, score, checks, citations, and the decision-ready EvidenceStore. Each clause reports its exact contract passage and line range, the condition assessed, and the IDs of the supporting observations. A covered estimate shows the eligible repair base, deductible, and final payment in decimal EUR strings.
+
+A quote that explicitly identifies itself as historical reference still contributes its own dated and locatable observations. It goes to a handler for confirmation of the applicable estimate and supplies no chronology or amount signal for the current event. An unclear role is cited for review. An earlier estimate with no clear historical purpose still receives the normal date check.
 
 The intake catalog retains all rows with the declared `policy_id`. Selection uses the incident date and checks optional `policy_version` and vehicle identifiers where comparable. Overlapping records that remain plausible trigger review. An embedded policy without verifiable period dates also triggers review. The rules implement the supplied synthetic contract. Use `--contract PATH` to point to another copy of that Markdown. A missing clause or a changed passage for a rule in use prevents a decision.
 

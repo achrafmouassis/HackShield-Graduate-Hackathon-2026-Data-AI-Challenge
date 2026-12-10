@@ -46,9 +46,26 @@ def collision_benefit(policy):
 def review_requirements(fields, comparisons, groups, inventory, policy):
     requests = []
     items = value(inventory)
-    quote_totals = fields["estimate_total_ttc"]
+    checks = {comparison["source_ref"]: comparison for comparison in comparisons}
+    quote_totals = [fact for fact in fields["estimate_total_ttc"]
+                    if checks[fact["source_ref"]].get("estimate_role") != "historical"]
     for item in items:
         name = item["reference"]
+        source = item["source_ref"]
+        group = groups.get(source, {})
+        role = checks.get(source, {}).get("estimate_role")
+        if role == "historical":
+            requests.append(condition(
+                f"Confirm the applicable estimate for this incident and retain {name} as historical reference only.",
+                inventory, first(fields["incident_date"]), *group["estimate_role"],
+                *group["estimate_date"], *group["estimate_total_ttc"], *quote_totals,
+            ))
+            continue
+        if role == "uncertain":
+            requests.append(condition(
+                f"Confirm whether {name} supports this incident or is supplied for reference.",
+                inventory, *group["estimate_role"], *group["estimate_date"],
+            ))
         guidance = {
             "missing": f"Provide the missing repair estimate {name}.",
             "unreadable": f"Provide a readable copy of {name} so its date, scope and total can be checked.",
@@ -56,8 +73,7 @@ def review_requirements(fields, comparisons, groups, inventory, policy):
             "ambiguous": f"Identify the applicable tax-inclusive total in {name}.",
         }.get(item["status"])
         if guidance:
-            requests.append(condition(guidance, inventory, *[fact for facts in groups.get(item["source_ref"], {}).values()
-                                                                for fact in facts]))
+            requests.append(condition(guidance, inventory, *[fact for facts in group.values() for fact in facts]))
     if not quote_totals and not requests:
         unreadable = [item["reference"] for item in items if item["status"] == "unreadable_image"]
         message = "Provide a dated, itemized repair estimate with the damaged parts, tax-inclusive total and currency."
@@ -70,7 +86,7 @@ def review_requirements(fields, comparisons, groups, inventory, policy):
                                   "Alternative estimate totals are not added together.", inventory, *quote_totals))
     if len(quote_totals) == 1:
         quote = quote_totals[0]
-        matching = next(item for item in comparisons if item["source_ref"] == quote["source_ref"])
+        matching = checks[quote["source_ref"]]
         group = groups[quote["source_ref"]]
         if matching["scope_check"] != "compatible":
             requests.append(condition("Match the quoted repair scope to the damage declared for this incident.",

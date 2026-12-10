@@ -37,4 +37,22 @@ reports/PUBLICATION.md
 
 ## Publication
 
+The correction candidate is based on the published draft `677a9e3bafba2830f153ada22870f44d106cdedc`. Review these local changes before the next publication.
+
+```text
+arbitration.py
+claim_assessment.py
+document_facts.py
+evidence_store.py
+tests/test_decision.py
+tests/test_document_evidence.py
+evaluation/check_corrections.py
+evaluation/correction_cases.json
+README.md
+INDEPENDENT_EVALUATION.md
+CORRECTION_EVALUATION.md
+reports/PUBLICATION.md
+reports/VeriClaim-Final-Report.pdf
+```
+
 Confirm both registration email addresses and review the final report title page and status before uploading the report. Achraf Mouassis and Omar Hansali own the commit and push to the fork. Select the named files explicitly. After GitHub publication, verify the remote commit from a new clone by following the README, running the tests and terminal demo, refreshing a changed dossier and opening the PDF.

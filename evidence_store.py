@@ -28,6 +28,7 @@ FIELD_LABELS = {
     "estimate_deposit": "Estimate deposit",
     "estimate_balance": "Estimate balance",
     "estimate_date": "Estimate date",
+    "estimate_role": "Purpose stated on the estimate",
     "estimate_vehicle": "Vehicle recorded on the estimate",
     "estimate_repair_scope": "Repair scope recorded on the estimate",
     "estimate_additional_fee": "Additional estimate fee with inclusion unverified",
