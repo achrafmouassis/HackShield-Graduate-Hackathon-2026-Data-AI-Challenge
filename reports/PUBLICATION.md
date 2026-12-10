@@ -55,4 +55,4 @@ reports/PUBLICATION.md
 reports/VeriClaim-Final-Report.pdf
 ```
 
-Confirm both registration email addresses and review the final report title page and status before uploading the report. Achraf Mouassis and Omar Hansali own the commit and push to the fork. Select the named files explicitly. After GitHub publication, verify the remote commit from a new clone by following the README, running the tests and terminal demo, refreshing a changed dossier and opening the PDF.
+The final technical report published in this fork contains the architecture, evaluation, synthetic scan examples, and a binary output from the vision pilot. Keep the jury copy with registration details and the original VehiDE photo examples outside Git. Review the selected files before publishing, then verify the branch from a new clone using the README.

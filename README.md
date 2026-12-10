@@ -61,7 +61,7 @@ The language list must include `eng`. A non-default executable path can be set t
 Invoke-Item -LiteralPath .\reports\VeriClaim-Final-Report.pdf
 ```
 
-The [jury report](reports/VeriClaim-Final-Report.pdf), [recorded evaluation counts](reports/Recorded-Evaluation.json), [frozen expectations](evaluation/holdout_plan.json), and [evaluation walkthrough](INDEPENDENT_EVALUATION.md) cover the original results. Running those commands with the corrected engine produces a regression replay. See the [correction evaluation](CORRECTION_EVALUATION.md) for the comparison and the new synthetic cases. The regenerated directory contains local source paths, generated pieces and raw CLI outputs.
+The [final technical report](reports/VeriClaim-Final-Report.pdf) presents the architecture, original results, regression replay, and new synthetic cases. The separate jury copy contains the registration details. The [recorded evaluation counts](reports/Recorded-Evaluation.json), [frozen expectations](evaluation/holdout_plan.json), and [evaluation walkthrough](INDEPENDENT_EVALUATION.md) document the original run. Running the commands above with the corrected engine produces a regression replay. See the [correction evaluation](CORRECTION_EVALUATION.md) for the comparison. The regenerated directory contains local source paths, generated pieces, and raw CLI outputs.
 
 ### What can be reproduced
 
