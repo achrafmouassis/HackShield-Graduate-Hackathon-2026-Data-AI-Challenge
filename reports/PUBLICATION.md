@@ -55,4 +55,4 @@ reports/PUBLICATION.md
 reports/VeriClaim-Final-Report.pdf
 ```
 
-The final technical report published in this fork contains the architecture, evaluation, synthetic scan examples, and a binary output from the vision pilot. Keep the jury copy with registration details and the original VehiDE photo examples outside Git. Review the selected files before publishing, then verify the branch from a new clone using the README.
+The final technical report published in this fork contains the team registration table on the cover, the architecture, evaluation, synthetic scan examples, and a binary output from the vision pilot. Keep the original VehiDE photo examples outside Git. Review the selected files before publishing, then verify the branch from a new clone using the README.
