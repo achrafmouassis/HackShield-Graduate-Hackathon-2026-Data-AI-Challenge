@@ -1,0 +1,146 @@
+{
+  "started_at_utc": "2026-12-10T02:08:46.702783+00:00",
+  "finished_at_utc": "2026-12-10T02:08:51.312527+00:00",
+  "engine_commit": "238ebff55aa6181d80c70be5bc0d9f0fb3fd90ee",
+  "freeze_sha256": "1340a4abd756179cc6a4bef9613670b0ffc988062066448ad4f48145d62ded63",
+  "official": {
+    "decision_runs": 4,
+    "runtime_errors": 0,
+    "coverage_accuracy": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "routing_accuracy": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "review_rate_including_fraud": {
+      "numerator": 2,
+      "denominator": 4
+    },
+    "human_review_only": {
+      "numerator": 1,
+      "denominator": 4
+    },
+    "fraud_review_only": {
+      "numerator": 1,
+      "denominator": 4
+    },
+    "citation_ids_exist": {
+      "numerator": 42,
+      "denominator": 42
+    },
+    "citation_locations_exist": {
+      "numerator": 42,
+      "denominator": 42
+    },
+    "citation_original_passages_match": {
+      "numerator": 42,
+      "denominator": 42
+    },
+    "conclusions_supported": {
+      "numerator": 7,
+      "denominator": 7
+    },
+    "extraction": {
+      "distinct_readable_documents": 1,
+      "fields": 4,
+      "correct": 4,
+      "missing": 0,
+      "wrong": 0
+    },
+    "fraud_review_routing": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "recall": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "f1": {
+        "numerator": 2,
+        "denominator": 2
+      },
+      "false_positives": [],
+      "confirmed_fraud_labels": 0
+    }
+  },
+  "reserved": {
+    "decision_runs": 11,
+    "runtime_errors": 0,
+    "coverage_accuracy": {
+      "numerator": 10,
+      "denominator": 11
+    },
+    "routing_accuracy": {
+      "numerator": 9,
+      "denominator": 11
+    },
+    "review_rate_including_fraud": {
+      "numerator": 8,
+      "denominator": 11
+    },
+    "human_review_only": {
+      "numerator": 5,
+      "denominator": 11
+    },
+    "fraud_review_only": {
+      "numerator": 3,
+      "denominator": 11
+    },
+    "citation_ids_exist": {
+      "numerator": 144,
+      "denominator": 144
+    },
+    "citation_locations_exist": {
+      "numerator": 144,
+      "denominator": 144
+    },
+    "citation_original_passages_match": {
+      "numerator": 144,
+      "denominator": 144
+    },
+    "conclusions_supported": {
+      "numerator": 11,
+      "denominator": 14
+    },
+    "extraction": {
+      "distinct_readable_documents": 6,
+      "fields": 25,
+      "correct": 24,
+      "missing": 1,
+      "wrong": 0
+    },
+    "fraud_review_routing": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "tn": 8,
+      "precision": {
+        "numerator": 2,
+        "denominator": 3
+      },
+      "recall": {
+        "numerator": 2,
+        "denominator": 2
+      },
+      "f1": {
+        "numerator": 4,
+        "denominator": 5
+      },
+      "false_positives": [
+        "archive-explains-date"
+      ],
+      "confirmed_fraud_labels": 0
+    }
+  },
+  "citation_rejection_controls": {
+    "numerator": 2,
+    "denominator": 2
+  }
+}

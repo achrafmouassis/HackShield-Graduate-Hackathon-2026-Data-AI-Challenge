@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "policy": {
+    "policy_id": "POL-RESERVED-A74",
+    "product": "Synthetic collision pilot",
+    "effective_from": "2026-09-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 250.25,
+    "vehicle": {
+      "vin": "SYNTHETIC-A74-VEHICLE"
+    }
+  },
+  "declaration": {
+    "claim_id": "RESERVED-A74",
+    "policy_id": "POL-RESERVED-A74",
+    "incident": {
+      "date": "2026-10-12",
+      "type": "collision",
+      "description": "A side collision damaged the left front door."
+    },
+    "vehicle": {
+      "vin": "SYNTHETIC-A74-VEHICLE"
+    },
+    "repair_scope": "Left front door",
+    "estimated_amount_eur": 2634.72
+  },
+  "quote": {
+    "date": "2026-10-15",
+    "amount": "2634.72",
+    "total_line": "Total TTC: EUR 2,634.72",
+    "subtotal_line": "Subtotal: 2,200.00 EUR",
+    "subtotal": "2200.00",
+    "scope": "Left front door",
+    "vehicle": "SYNTHETIC-A74-VEHICLE"
+  },
+  "official_support": {
+    "CLM-SYN-001": [
+      {
+        "target": "C-01",
+        "facts": {
+          "incident_date": "2026-11-17",
+          "estimate_repair_scope": "aile avant gauche et portiere avant gauche"
+        }
+      },
+      {
+        "target": "C-05",
+        "facts": {
+          "estimate_total_ttc": {
+            "amount": "1850",
+            "currency": "EUR"
+          },
+          "policy_candidate": {
+            "deductible_eur": "300"
+          }
+        },
+        "payment": "1550"
+      }
+    ],
+    "CLM-SYN-002": [
+      {
+        "target": "C-03",
+        "request": "itemized repair estimate",
+        "facts": {
+          "attachment_inventory": []
+        }
+      }
+    ],
+    "CLM-SYN-003": [
+      {
+        "target": "C-01",
+        "facts": {
+          "incident_date": "2026-11-25",
+          "policy_candidate": {
+            "policy_id": "POL-SYN-AUTO-003"
+          }
+        }
+      },
+      {
+        "target": "C-04",
+        "facts": {
+          "incident_date": "2026-11-25",
+          "estimate_date": "2026-11-18"
+        }
+      },
+      {
+        "target": "estimate_predates_incident",
+        "request": "earlier repairs",
+        "facts": {
+          "incident_date": "2026-11-25",
+          "estimate_date": "2026-11-18"
+        }
+      }
+    ],
+    "CLM-SYN-004": [
+      {
+        "target": "C-02",
+        "facts": {
+          "damage_nature": "mechanical_failure",
+          "damage_description": "Engine failure without a collision."
+        }
+      }
+    ]
+  },
+  "reserved": [
+    {
+      "name": "baseline",
+      "expected": [
+        "covered",
+        "automatic",
+        "low"
+      ],
+      "reason": "The active collision policy and matching estimate support paying the tax-inclusive total minus the deductible.",
+      "support": "payment"
+    },
+    {
+      "name": "identifier-only",
+      "claim": {
+        "claim_id": "JURY-NOVEL-428"
+      },
+      "expected": [
+        "covered",
+        "automatic",
+        "low"
+      ],
+      "reason": "Changing the administrative identifier alone does not change the facts or payment.",
+      "support": "payment"
+    },
+    {
+      "name": "changed-amount",
+      "claim": {
+        "estimated_amount_eur": 4375.9
+      },
+      "expected": [
+        "undetermined",
+        "fraud_review",
+        "high"
+      ],
+      "reason": "The declared amount and substantially smaller quote refer to the same vehicle, currency and repair scope on compatible dates. The gap is unexplained.",
+      "checks": [
+        {
+          "target": "material_comparable_amount_difference",
+          "request": "Reconcile",
+          "facts": {
+            "declared_amount": {
+              "amount": "4375.90",
+              "currency": "EUR"
+            },
+            "estimate_total_ttc": {
+              "amount": "2634.72",
+              "currency": "EUR"
+            },
+            "estimate_repair_scope": "Left front door"
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing-estimate",
+      "material": "missing",
+      "expected": [
+        "undetermined",
+        "human_review",
+        "unknown"
+      ],
+      "reason": "The declaration identifies an estimate that is absent. Request the missing file.",
+      "checks": [
+        {
+          "target": "C-03",
+          "request": "missing repair estimate estimate-a.pdf",
+          "facts": {
+            "attachment_inventory": [
+              {
+                "reference": "estimate-a.pdf",
+                "status": "missing"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "unreadable-estimate",
+      "material": "unreadable",
+      "expected": [
+        "undetermined",
+        "human_review",
+        "unknown"
+      ],
+      "reason": "An estimate file exists but has no readable PDF pages. Request a readable replacement.",
+      "checks": [
+        {
+          "target": "C-03",
+          "request": "readable copy of estimate-a.pdf",
+          "facts": {
+            "attachment_inventory": [
+              {
+                "reference": "estimate-a.pdf",
+                "status": "unreadable"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "outside-period",
+      "claim": {
+        "incident": {
+          "date": "2026-08-25"
+        }
+      },
+      "expected": [
+        "not_covered",
+        "automatic",
+        "low"
+      ],
+      "reason": "The recorded collision predates the effective start of the only policy record.",
+      "checks": [
+        {
+          "target": "C-01",
+          "facts": {
+            "incident_date": "2026-08-25",
+            "policy_candidate": {
+              "effective_from": "2026-09-01"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-alternatives",
+      "extra": {
+        "amount": "2775.15",
+        "total_line": "Grand Total: EUR 2,775.15"
+      },
+      "expected": [
+        "undetermined",
+        "human_review",
+        "unknown"
+      ],
+      "reason": "The garage quotes are alternatives. Determine the applicable estimate before selecting an eligible amount.",
+      "checks": [
+        {
+          "target": "C-03",
+          "request": "applicable estimate",
+          "facts": {
+            "estimate_total_ttc": {
+              "amount": "2634.72",
+              "currency": "EUR"
+            },
+            "attachment_inventory": [
+              {
+                "reference": "estimate-b.pdf",
+                "status": "selected"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "declared-towing",
+      "claim": {
+        "estimated_amount_eur": 3399.99
+      },
+      "quote": {
+        "fee_line": "Additional fee outside total: 765.27 EUR",
+        "fee": "765.27",
+        "note": "Towing explains the supplemental amount and is excluded from the stated repair total."
+      },
+      "expected": [
+        "undetermined",
+        "human_review",
+        "unknown"
+      ],
+      "reason": "The EUR difference is fully explained by separately disclosed towing. Review fee eligibility and avoid a fraud referral.",
+      "checks": [
+        {
+          "target": "C-03",
+          "request": "fee inclusion and eligibility",
+          "facts": {
+            "estimate_additional_fee": {
+              "amount": "765.27",
+              "currency": "EUR"
+            },
+            "estimate_total_ttc": {
+              "amount": "2634.72",
+              "currency": "EUR"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "earlier-quote",
+      "quote": {
+        "date": "2026-10-03"
+      },
+      "expected": [
+        "undetermined",
+        "fraud_review",
+        "high"
+      ],
+      "reason": "The submitted current estimate predates the declared collision by nine days with no explanation.",
+      "checks": [
+        {
+          "target": "estimate_predates_incident",
+          "request": "earlier repairs",
+          "facts": {
+            "incident_date": "2026-10-12",
+            "estimate_date": "2026-10-03"
+          }
+        }
+      ]
+    },
+    {
+      "name": "archive-explains-date",
+      "extra": {
+        "date": "2026-09-09",
+        "note": "Historical repair quote attached for history only. The current repair quote is estimate-a.pdf.",
+        "attachment_type": "history"
+      },
+      "expected": [
+        "undetermined",
+        "human_review",
+        "unknown"
+      ],
+      "reason": "One timely current estimate and one explicitly historical document are submitted. The older date is explained by the historical role. A handler can confirm which estimate applies without a fraud referral.",
+      "checks": [
+        {
+          "target": "C-03",
+          "request": "applicable estimate",
+          "facts": {
+            "attachment_inventory": [
+              {
+                "reference": "estimate-b.pdf",
+                "status": "selected"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "unseen-total-label",
+      "quote": {
+        "total_line": "Total tax included: 2,634.72 EUR"
+      },
+      "expected": [
+        "covered",
+        "automatic",
+        "low"
+      ],
+      "reason": "The English label explicitly identifies the tax-inclusive total. The same amounts, scope, dates and policy support coverage and payment.",
+      "support": "payment"
+    },
+    {
+      "name": "false-page",
+      "audit": "false_page",
+      "expected_exit": 2,
+      "expected_error": "citation page does not exist",
+      "reason": "The relevant passage is on page 2. The saved citation is changed to nonexistent page 9."
+    },
+    {
+      "name": "subtotal-as-total",
+      "audit": "wrong_total",
+      "expected_exit": 2,
+      "expected_error": "cited passage does not support the field and value",
+      "reason": "The genuine page 1 subtotal of EUR 2200.00 is before tax and cannot support the page 2 tax-inclusive total."
+    }
+  ]
+}

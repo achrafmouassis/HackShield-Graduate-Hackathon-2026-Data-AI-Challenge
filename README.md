@@ -1,6 +1,76 @@
-# VeriClaim Hackathon
+# VeriClaim | Team orbit
 
-VeriClaim is an automobile insurance claim triage prototype for the HackShield 2026 Data & AI Challenge. The challenge calls for a traceable decision, a fraud risk score, and a draft letter. This branch implements local claim intake, cited documentary evidence extraction, and coverage and risk routing.
+VeriClaim is a local automobile claim triage prototype for the HackShield 2026 Data & AI Challenge. It reads a synthetic claim declaration and its supporting files, verifies citations against the source pieces, and returns a coverage decision or a review request. Each applied clause points to the evidence used. The documentary path runs offline after setup and requires no GPU.
+
+## Start here
+
+On Windows, use PowerShell and Python 3.14. The candidate was tested with Python 3.14.2. The GitHub commands retrieve the team branch once it has been published. For a local candidate copy, start inside that copy and run the commands from `py -3.14 --version` onward.
+
+```powershell
+git clone --branch BRANCH_orbit --single-branch https://github.com/achrafmouassis/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git VeriClaim
+Set-Location VeriClaim
+py -3.14 --version
+py -3.14 -m venv .venv
+$python = (Resolve-Path .\.venv\Scripts\python.exe).Path
+& $python -m pip install -r .\requirements-test.txt
+& $python .\vericlaim.py --claim-id CLM-SYN-001 --decide
+```
+
+Success returns JSON with `coverage_decision: "covered"`, `route: "automatic"`, and `eligible_amount_eur: "1550"`. In `payment`, follow `eligible_base: "1850"` minus `deductible: "300"` to `payment: "1550"`. Find clauses C-01 and C-05 in `clauses`. For each clause, match its condition's `evidence_ids` to `evidence_store.evidences[].evidence_id`. The estimate observation points to [repair-estimate.txt, line 5](data/sample-claim/repair-estimate.txt#L5) and reads `Montant total TTC: 1850 EUR`. The policy record is at JSON Pointer `/0` in [policies.json](data/synthetic-dataset/policies.json). The clause passages and line ranges point to the [synthetic auto policy](data/synthetic-dataset/contracts/auto-policy-synthetic.md).
+
+```powershell
+& $python .\demo.py
+```
+
+Choose `1` and type `payment` to trace the payout. Choose `3` and type `why` to see the earlier estimate, the evidence and the handler's next action. Choose `2` to see the missing-estimate request. Use `evidence N` to read a passage and its locator or `open N` to open that piece. Type `quit` to leave the demo.
+
+### Process a jury dossier
+
+Supply a folder with `claim.json` in the [external dossier format](data/sample-claim/claim.json), alongside the referenced synthetic files. A declaration with a top-level `policy_id` can use the bundled catalog or a separate catalog directory containing `policies.json`. For an embedded policy to support automatic assessment, include verifiable effective dates. Use relative attachment paths from `claim.json`. The synthetic contract is bundled.
+
+```powershell
+$claimFolder = 'C:\path\to\your-synthetic-dossier'
+& $python .\vericlaim.py --folder $claimFolder --decide
+# For your own synthetic policy catalog, add --dataset 'C:\path\to\catalog'.
+```
+
+To try a complete external example with a new claim ID and a catalog generated from the bundled fixture plan, run the following commands. The output folder must be new.
+
+```powershell
+& $python -m evaluation.run prepare .\results\jury-example
+& $python .\demo.py --folder .\results\jury-example\inputs\identifier-only --dataset .\results\jury-example\inputs\dataset
+```
+
+### Run the checks
+
+Install Tesseract with its `eng` language model before running the full suite. The TXT/PDF-text path and the first official decision can run with the Python dependencies alone.
+
+```powershell
+winget install --id UB-Mannheim.TesseractOCR --exact --version 5.4.0.20240606 --source winget
+& "$env:ProgramFiles\Tesseract-OCR\tesseract.exe" --version
+& "$env:ProgramFiles\Tesseract-OCR\tesseract.exe" --list-langs
+& $python -m unittest discover -s tests -v
+if ($LASTEXITCODE -eq 0) { & $python -m tests.measure_documents }
+```
+
+The language list must include `eng`. A non-default executable path can be set through `VERICLAIM_TESSERACT`. To run the independent benchmark in a new output directory, use:
+
+```powershell
+& $python -m evaluation.run all .\results\jury-evaluation
+& $python -m evaluation.live_demo .\results\jury-evaluation
+Invoke-Item -LiteralPath .\reports\VeriClaim-Final-Report.pdf
+```
+
+The [jury report](reports/VeriClaim-Final-Report.pdf), [recorded evaluation counts](reports/Recorded-Evaluation.json), [frozen expectations](evaluation/holdout_plan.json), and [evaluation walkthrough](INDEPENDENT_EVALUATION.md) cover the reported results. The regenerated `results/jury-evaluation/` contains local source paths, generated synthetic pieces and raw run outputs. Use those current paths to inspect citations on your machine.
+
+### What can be reproduced
+
+| Workflow | Requirements beyond the checkout |
+| --- | --- |
+| Official decisions, jury dossier and terminal demo | Python 3.14 and the listed dependencies. Scanned pieces use Tesseract. |
+| OCR comparison and full regression suite | Tesseract with `eng`. All five comparison documents are supplied or generated locally. The separate team-annotated OCR comparison requires the team's annotations. |
+| Reserved decision benchmark | Git and the listed test dependencies. The plan generates all required synthetic files. |
+| Experimental photo segmentation | External VehiDE v1 data and an isolated vision environment for training and evaluation. The demo overlay also needs the selected photo and a local fitted checkpoint. The option is off by default. |
 
 ## Run claim intake
 
@@ -36,21 +106,14 @@ On a system with Python 3.14 available as `python3`, the official case can be ru
 
 ## Run documentary evidence extraction
 
-Install the pinned Python packages from the repository root. PDFium reads embedded PDF text and renders image-only PDF pages. Tesseract runs locally for those pages and for raster attachments. TXT and embedded PDF text remain available if Tesseract is missing.
-
-```powershell
-py -3.14 -m pip install -r .\requirements.txt
-winget install --id UB-Mannheim.TesseractOCR --exact --version 5.4.0.20240606 --source winget
-& "$env:ProgramFiles\Tesseract-OCR\tesseract.exe" --version
-& "$env:ProgramFiles\Tesseract-OCR\tesseract.exe" --list-langs
-```
+Use the `$python` environment from [Start here](#start-here). PDFium reads embedded PDF text and renders image-only PDF pages. Tesseract runs locally for those pages and for raster attachments. TXT and embedded PDF text remain available if Tesseract is missing.
 
 Windows verification used the UB Mannheim build `5.4.0.20240606` and its bundled `eng` model. The CLI checks the default Windows installation directory and `PATH`. Set `VERICLAIM_TESSERACT` to the full executable path for a custom location. For multiple recognition languages, install the matching traineddata files and set `VERICLAIM_OCR_LANG`, for example `eng+fra`. The measured run used `eng`. See the [Windows installer releases](https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606) and [Tesseract CLI documentation](https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html).
 
 ```powershell
-$store = py -3.14 .\vericlaim.py --claim-id CLM-SYN-001 --evidence-store
+$store = & $python .\vericlaim.py --claim-id CLM-SYN-001 --evidence-store
 $store | Set-Content -LiteralPath .\claim-evidence.json -Encoding utf8
-py -3.14 .\vericlaim.py --claim-id CLM-SYN-001 --validate-evidence .\claim-evidence.json
+& $python .\vericlaim.py --claim-id CLM-SYN-001 --validate-evidence .\claim-evidence.json
 ```
 
 Use the same mode with `--folder $claimFolder` for a jury dossier. The validator re-reads the source dossier with the current engine and settings. It checks the JSON Schema, source membership, JSON Pointer or page and line, passage, field, normalized value, and OCR location. Exit code `2` signals invalid content. Use the same source paths and OCR configuration when revalidating an exported file.
@@ -58,12 +121,12 @@ Use the same mode with `--folder $claimFolder` for a jury dossier. The validator
 For an external dossier with an OCR total, export the verified crop from the source PDF or image. The coordinates are `[left, top, right, bottom]` in pixels from the top-left of the original raster or the PDF page rendered at the cited DPI. Choose a new file name if the PNG already exists.
 
 ```powershell
-$store = py -3.14 .\vericlaim.py --folder $claimFolder --evidence-store
+$store = & $python .\vericlaim.py --folder $claimFolder --evidence-store
 $store | Set-Content -LiteralPath .\scan-evidence.json -Encoding utf8
 $total = ($store | ConvertFrom-Json).evidences | Where-Object {
     $_.attributes.field -eq 'estimate_total_ttc' -and $_.attributes.location.method -eq 'ocr'
 } | Select-Object -First 1
-py -3.14 .\vericlaim.py --folder $claimFolder --validate-evidence .\scan-evidence.json --crop-evidence $total.evidence_id .\total-region.png
+& $python .\vericlaim.py --folder $claimFolder --validate-evidence .\scan-evidence.json --crop-evidence $total.evidence_id .\total-region.png
 ```
 
 - Each observation has a stable ID, exact source path, location, original passage and normalized value. Native document lines are preserved in `documents.pages`. OCR passage text is the engine's words joined with spaces. OCR line confidence is the lowest reported word confidence on that line.
@@ -74,9 +137,8 @@ py -3.14 .\vericlaim.py --folder $claimFolder --validate-evidence .\scan-evidenc
 ### Run cumulative regression and the comparison
 
 ```powershell
-py -3.14 -m pip install -r .\requirements-test.txt
-py -3.14 -m unittest discover -s tests -v
-py -3.14 -m tests.measure_documents
+& $python -m unittest discover -s tests -v
+if ($LASTEXITCODE -eq 0) { & $python -m tests.measure_documents }
 ```
 
 The OCR checks require Tesseract and do not skip when it is unavailable. See the [documentary evaluation](DOCUMENT_EVALUATION.md) for the observed counts and how to supply independent annotations.
@@ -84,8 +146,8 @@ The OCR checks require Tesseract and do not skip when it is unavailable. See the
 ## Assess coverage and route a claim
 
 ```powershell
-py -3.14 .\vericlaim.py --claim-id CLM-SYN-001 --decide
-py -3.14 .\vericlaim.py --folder $claimFolder --decide
+& $python .\vericlaim.py --claim-id CLM-SYN-001 --decide
+& $python .\vericlaim.py --folder $claimFolder --decide
 ```
 
 The output includes the coverage decision, route, risk level, score, checks, citations, and the decision-ready EvidenceStore. Each clause reports its exact contract passage and line range, the condition assessed, and the IDs of the supporting observations. A covered estimate shows the eligible repair base, deductible, and final payment in decimal EUR strings.
@@ -97,6 +159,29 @@ The source readers verify form, estimate and policy citations before handing ove
 Risk signals describe what the handler must verify. An estimate that predates an otherwise plausible declared collision contributes `0.75`. A material, comparable amount difference contributes `0.65`. Amount comparison requires common currency and an explicit common repair scope, checks known vehicle information and estimate chronology, and defers amounts with unclear fee treatment. The gap must meet both EUR 250 and 25% of the larger comparable amount. Each rule contributes at most once per dossier, scores are capped at 1, and scores of at least 0.65 trigger fraud review. These are prototype rules. The score is not a calibrated probability. A score of `0` with risk `unknown` means unresolved evidence. A score of `0` with risk `low` means the available facts support the selected disposition without a scored signal.
 
 Missing and unreadable estimates generate distinct requests. Alternative totals are never added. Separately stated positive fees trigger a request to confirm inclusion and eligibility before payment. The scope vocabulary covers common English and French vehicle parts and positions. Unrecognized wording can require review. See the [decision evaluation](DECISION_EVALUATION.md) for the results and perturbations.
+
+## Run the live English demo
+
+```powershell
+& $python .\demo.py
+```
+
+Choose `1` and type `payment` to follow the EUR 1,550 payment through the estimate, policy deductible, and clauses C-01 and C-05. Choose `3` and type `why` to follow the conflicting dates and the handler's next action. Type `evidence N` to see the original passage and locator, or `open N` to open its source. Use `folder PATH` for a new case and `refresh` after changing a piece. A custom policy catalog can be set with `--dataset`.
+
+For the optional photo experiment, pass `--vision-python PATH --weights PATH` when launching the demo for an external dossier. Type `photo REFERENCE` with the exact attachment reference, then `images 1` to open the original and overlay. The visual experiment uses the isolated environment described below. Ordinary demos need no GPU or photo checkpoint.
+
+### Regenerate independent evaluation
+
+```powershell
+& $python -m evaluation.run all .\results\task5-replay
+& $python -m evaluation.live_demo .\results\task5-replay
+```
+
+Use a fresh output directory. See the [frozen evaluation and live walkthrough](INDEPENDENT_EVALUATION.md) for audited metrics and observed failures.
+
+## Optional vehicle-damage segmentation
+
+The dossier CLI works with the documentary stack. The VehiDE pilot runs separately with a local CUDA environment and a locally retained checkpoint. See the [photo experiment](PHOTO_EVALUATION.md) for the split, commands, mask checks, results and limitations. Its optional dossier command adds inspectable mask files and visual confidence in a separate section. Arbitration still uses documentary evidence.
 
 ## Challenge materials
 
