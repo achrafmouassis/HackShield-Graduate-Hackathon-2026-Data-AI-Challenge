@@ -1,35 +1,35 @@
-# Sujet : VeriClaim
+# VeriClaim challenge brief
 
-## Probleme
+## Problem
 
-Le traitement d'un sinistre demande de croiser des photos, des formulaires, des documents et parfois un enregistrement audio. L'objectif est d'accelerer ce travail sans perdre la possibilite de verifier chaque conclusion.
+Processing an insurance claim involves cross-checking photos, forms, documents, and sometimes an audio recording. The goal is to speed up the review while keeping every conclusion verifiable.
 
 ## Mission
 
-Construire un prototype qui transforme un dossier de sinistre automobile en dossier de decision :
+Build a prototype that turns an automobile claim into a decision record.
 
-1. valider le dossier entrant ;
-2. analyser au moins une ou deux modalites ;
-3. ecrire les conclusions dans un EvidenceStore structure ;
-4. rechercher les clauses pertinentes du contrat ;
-5. calculer un risque de fraude explicable ;
-6. produire une decision et, si possible, un projet de lettre ;
-7. orienter les cas ambigus ou a risque vers un humain.
+1. Validate the incoming dossier.
+2. Analyze at least two types of information, as specified in the organizer email.
+3. Record the conclusions in a structured EvidenceStore.
+4. Identify the relevant policy clauses.
+5. Calculate an explainable fraud-risk score.
+6. Produce a decision and, where possible, a draft letter.
+7. Route ambiguous or high-risk cases to a human.
 
-## Trois niveaux
+## Three levels
 
-### Base
+### Basic
 
-Une modalite de bout en bout, une decision simple et quelques mesures chiffrees.
+One end-to-end modality, a simple decision, and quantitative measurements.
 
-### Intermediaire recommande
+### Recommended intermediate level
 
-Deux modalites, EvidenceStore, RAG contractuel avec citations, score de fraude elementaire et gestion d'au moins un cas de revue humaine.
+Two modalities, an EvidenceStore, retrieval-augmented generation for policy clauses with citations, a basic fraud score, and at least one case that requires human review.
 
-### Avance
+### Advanced
 
-Chaine multimodale, orchestration parallele, arbitre aveugle aux pieces brutes, portail de revue et tableau de bord d'evaluation.
+A multimodal workflow, parallel orchestration, an arbiter restricted to validated evidence, a review portal, and an evaluation dashboard.
 
-## Ce qui sera demontre
+## Demonstration
 
-Chaque equipe doit pouvoir montrer un dossier normal et un dossier ambigu ou suspect. La demonstration doit afficher les preuves utilisees, la decision, le score de fraude et les limites connues.
+Each team should show a straightforward case and an ambiguous or suspicious case. Show the evidence used, the decision, the fraud score, and the known limitations.

@@ -1,80 +1,68 @@
-# Donnees et confidentialite
+# Datasets and privacy
 
-## Pour commencer demain
+## Getting started
 
-Utilisez le dossier synthetique fourni dans `data/sample-claim`. Il contient une image vectorielle de dommage, un formulaire JSON et un devis texte. Il permet de tester le flux sans telecharger de donnees ni exposer de donnees personnelles. Le fichier `.txt` joue volontairement le role d'un document lisible ; les equipes peuvent le remplacer par un vrai PDF.
+Use the synthetic dossier in `data/sample-claim`. It contains a vector illustration of vehicle damage, a JSON form, and a text repair estimate. It lets teams test the workflow without downloading additional data or exposing personal data. The `.txt` file acts as a readable document and can be replaced with a PDF in a working copy.
 
-Pour tester le parcours complet avec plusieurs situations d'assurance, utilisez aussi [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md). Ce pack contient quatre cas, leurs polices et des clauses contractuelles synthetiques.
+The [synthetic claims dataset](data/synthetic-dataset/README.md) covers four insurance scenarios, with policies and synthetic clauses.
 
-## Sources publiques possibles
+## Public data sources
 
-| Modalite | Exemples |
+| Modality | Examples |
 | --- | --- |
-| Dommages automobiles | CarDD, Stanford Cars |
-| Comprehension de documents | DocVQA, FUNSD |
-| Fraude tabulaire | jeux FNOL publics |
+| Vehicle damage | VehiDE, CarDD, Stanford Cars |
+| Document understanding | DocVQA, FUNSD |
+| Tabular fraud | Public first notice of loss (FNOL) datasets |
 | Audio | Common Voice |
-| Contrats | textes reglementaires publics et corpus synthetiques |
+| Contracts | Public regulations and synthetic corpora |
 
-## Liens de depart
+## Vehicle-damage images
 
-- **CarDD - recommande pour ce hackathon** : https://cardd-ustc.github.io/
-	- Page officielle : https://cardd-ustc.github.io/
-	- Formulaire de licence : https://cardd-ustc.github.io/docs/CarDD_license.pdf
-	- Telechargement indique par les auteurs : https://drive.google.com/file/d/1bbyqVCKZX5Ur5Zg-uKj0jD0maWAVeOLx/view?usp=sharing
-	- Contenu : environ 4 000 images haute resolution, plus de 9 000 annotations et six categories de dommages.
+VehiDE is the dataset recommended in the organizer email. CarDD is an additional source. The CarDD authors provide a [license form](https://cardd-ustc.github.io/docs/CarDD_license.pdf) and a [download link](https://drive.google.com/file/d/1bbyqVCKZX5Ur5Zg-uKj0jD0maWAVeOLx/view?usp=sharing).
 
-## Images de dommages automobiles
-
-Ces sources sont les plus proches du besoin de l'agent d'evaluation des dommages.
-
-| Source | Ce qu'elle apporte | Taille ou format | Licence / remarque |
+| Source | Contents | Size or format | Listed license or note |
 | --- | --- | --- | --- |
-| [CarDD officiel](https://cardd-ustc.github.io/) | Dommages automobiles avec annotations | Environ 4 000 images, 9 000 instances, 6 categories | Formulaire de licence obligatoire |
-| **[VehiDE sur Kaggle](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection)** | **Dataset principal retenu : detection et segmentation de dommages** | **13 945 photos, plus de 32 000 instances, annotations JSON** | **Apache 2.0 indiquee sur la page** |
-| [COCO Car Damage Detection](https://www.kaggle.com/datasets/lplenka/coco-car-damage-detection-dataset) | Dommage et piece touchee en COCO | 80 images, train/validation/test, boites et segments | CC0 indiquee sur la page |
-| [CarDD avec labels YOLO](https://www.kaggle.com/datasets/gabrielfcarvalho/cardd-with-yolo-annotations-images-labels) | Images CarDD preformatees pour YOLO | 8 001 fichiers, 6 classes YOLO | CC BY-NC 4.0 indiquee ; verifier aussi la licence CarDD |
-| [Pieces de vehicule avec dommages](https://www.kaggle.com/datasets/shubhammkumaar/car-damage-parts-detection) | Pieces, types de dommages et polygones | 63 annotations LABELME avec images embarquees | MIT indiquee sur la page |
-| [Recherche Kaggle car damage](https://www.kaggle.com/datasets?search=car%20damage) | Liste de jeux supplementaires | Plusieurs datasets, qualite variable | Licence a verifier pour chaque jeu |
+| [VehiDE on Kaggle](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection) | Vehicle-damage detection and segmentation | 13,945 photos, over 32,000 instances, JSON annotations | Apache 2.0 on the listing |
+| [Official CarDD](https://cardd-ustc.github.io/) | Annotated vehicle damage | About 4,000 high-resolution images, over 9,000 instances, 6 categories | License form required |
+| [COCO Car Damage Detection](https://www.kaggle.com/datasets/lplenka/coco-car-damage-detection-dataset) | Damage and affected parts in COCO format | 80 images, train/validation/test splits, boxes and segments | CC0 on the listing |
+| [CarDD with YOLO labels](https://www.kaggle.com/datasets/gabrielfcarvalho/cardd-with-yolo-annotations-images-labels) | CarDD files formatted for YOLO | 8,001 files, 6 YOLO classes | CC BY-NC 4.0 on the listing. Check the CarDD license as well |
+| [Car damage parts detection](https://www.kaggle.com/datasets/shubhammkumaar/car-damage-parts-detection) | Parts, damage types, and polygons | 63 LABELME annotations with embedded images | MIT on the listing |
+| [Kaggle vehicle-damage search](https://www.kaggle.com/datasets?search=car%20damage) | Additional datasets | Quality varies | Check each dataset's license |
 
-## Fraude et dossiers d'assurance
+Use the original authors' download and license instructions for CarDD and keep the downloaded files local. Teams can use only the supplied synthetic files.
 
-Ces jeux sont surtout tabulaires : ils ne remplacent pas les images, mais peuvent alimenter l'agregateur de fraude.
+## Fraud and insurance claim data
 
-| Source | Usage | Licence / remarque |
+These datasets mainly contain tabular data for fraud analysis.
+
+| Source | Use | Listed license or note |
 | --- | --- | --- |
-| [Vehicle Insurance Claim Fraud Detection](https://www.kaggle.com/datasets/shivamb/vehicle-claim-fraud-detection) | Attributs du vehicule, accident, police et label `FraudFound_P` | CC0 indiquee sur la page |
-| [Fraudulent Claim on Cars Physical Damage](https://www.kaggle.com/datasets/surekharamireddy/fraudulent-claim-on-cars-physical-damage) | Fraude de dommages physiques de premiere partie | CSV, licence indiquee comme Other : verifier avant usage |
-| [Recherche Kaggle insurance claim](https://www.kaggle.com/datasets?search=insurance%20claim) | Autres jeux de sinistres et fraude | Qualite, labels et licences heterogenes |
+| [Vehicle Insurance Claim Fraud Detection](https://www.kaggle.com/datasets/shivamb/vehicle-claim-fraud-detection) | Vehicle, accident, and policy attributes with the `FraudFound_P` label | CC0 on the listing |
+| [Fraudulent Claim on Cars Physical Damage](https://www.kaggle.com/datasets/surekharamireddy/fraudulent-claim-on-cars-physical-damage) | First-party physical damage fraud | CSV. The listing gives the license as Other. Verify before use |
+| [Kaggle insurance claim search](https://www.kaggle.com/datasets?search=insurance%20claim) | Other insurance claim and fraud datasets | Quality, labels, and licenses vary |
 
-## Accidents et contexte routier
+## Accidents and road context
 
-Ces sources peuvent fournir du contexte ou des cas d'accident, mais elles ne sont pas toutes des photos de dommages de carrosserie.
-
-| Source | Usage |
+| Source | Use |
 | --- | --- |
-| [Recherche Kaggle car accident](https://www.kaggle.com/datasets?search=car%20accident) | Images ou donnees d'accidents selon le dataset |
-| [US Accidents 2016-2023](https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents) | Contexte tabulaire d'accidents, pas un dataset image de dommages |
-| [Car Accident Dataset](https://www.kaggle.com/datasets/nextmillionaire/car-accident-dataset) | Donnees d'accidents a examiner avant emploi |
+| [Kaggle accident search](https://www.kaggle.com/datasets?search=car%20accident) | Images or accident data, depending on the dataset |
+| [US Accidents 2016-2023](https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents) | Tabular accident context |
+| [Car Accident Dataset](https://www.kaggle.com/datasets/nextmillionaire/car-accident-dataset) | Accident data to assess before use |
 
-## Documents et audio
+## Documents and audio
 
-- [DocVQA](https://huggingface.co/datasets/nielsr/docvqa_ger) : questions-reponses sur documents.
-- [FUNSD](https://guillaumejaume.github.io/FUNSD/) : formulaires scannes et champs structures.
-- [Common Voice](https://commonvoice.mozilla.org/datasets) : voix pour tester la transcription, pas des declarations de sinistres.
+- [DocVQA](https://huggingface.co/datasets/nielsr/docvqa_ger) provides document question-answering data.
+- [FUNSD](https://guillaumejaume.github.io/FUNSD/) provides scanned forms and structured fields.
+- [Common Voice](https://commonvoice.mozilla.org/datasets) provides speech to test transcription.
 
-Le dataset CarDD est la meilleure source pour entrainer ou evaluer la detection de dommages. Il ne faut pas le recopier dans le depot GitHub : chaque equipe doit remplir le formulaire de licence, telecharger les donnees localement et respecter les conditions des auteurs. Les liens sont des pistes de recherche, pas une obligation. Une equipe peut rester entierement sur les fichiers synthetiques du depot.
+## Restrictions
 
-Verifiez la licence, la citation de la source et les conditions de redistribution avant d'ajouter un dataset au depot.
+- Keep real customer data, license plates, addresses, and signatures out of the repository.
+- Keep API keys and tokens out of Git.
+- Verify the license, source attribution, and redistribution terms before adding any dataset.
+- Do not present the prototype output as a real insurance decision.
+- Do not train or evaluate on undocumented personal data.
 
-## Interdictions
+## Evaluation set
 
-- donnees reelles de clients, immatriculations, adresses ou signatures ;
-- cles API ou jetons dans Git ;
-- donnees telechargees dont la licence interdit la redistribution ;
-- affirmation de decision reelle d'assurance ;
-- entrainement ou evaluation sur des donnees personnelles non documentees.
-
-## Jeu de reference
-
-Le jeu d'evaluation final peut etre conserve hors du depot public. Publiez sa description, ses labels et son protocole sans publier de donnees sensibles.
+The final evaluation set may be kept outside the public repository. Publish its description, labels, and protocol while protecting sensitive data.

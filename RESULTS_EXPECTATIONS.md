@@ -1,10 +1,10 @@
-# Resultats attendus des equipes
+# Expected results
 
-Chaque equipe doit produire une sortie lisible et mesurable. Le modele ou le fournisseur LLM peut changer, mais le format et les controles suivants doivent rester observables.
+Each team should produce readable, measurable outputs. Teams can choose their models and LLM providers. The output format and the following checks should be observable.
 
-## Fichier de sortie minimum
+## Minimum output
 
-Le depot de chaque equipe doit contenir un exemple `results/example-decision.json` ou afficher une sortie equivalente dans sa demonstration :
+Each team repository should include an example at `results/example-decision.json` or show equivalent output in the demonstration. The following JSON illustrates the expected fields.
 
 ```json
 {
@@ -17,69 +17,69 @@ Le depot de chaque equipe doit contenir un exemple `results/example-decision.jso
   "citations": ["ev-form-incident-date", "ev-pdf-estimate-amount", "C-01", "C-05"],
   "confidence": 0.91,
   "needs_human_review": false,
-  "explanation": "Collision couverte. Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR."
+  "explanation": "The collision is covered. The eligible payment is the EUR 1850 estimate minus the EUR 300 deductible."
 }
 ```
 
-Les noms peuvent differer si l'equipe documente son schema. Les champs indispensables sont l'identifiant du dossier, la decision, le routage, le risque de fraude, les preuves citees et la confiance.
+Teams may use different field names if they document their schema. Required information includes the claim ID, decision, route, fraud risk, cited evidence, and confidence.
 
-## Tests minimaux
+## Minimum tests
 
-Chaque equipe doit executer les quatre cas de `data/synthetic-dataset/` et presenter au minimum :
+Test all four cases from `data/synthetic-dataset/`.
 
-| Cas | Resultat attendu |
+| Case | Expected result |
 | --- | --- |
-| `CLM-SYN-001` | `covered`, route automatique, risque faible, franchise appliquee |
-| `CLM-SYN-002` | revue humaine, car une piece importante manque |
-| `CLM-SYN-003` | revue fraude, contradictions signalees, pas d'accusation automatique |
-| `CLM-SYN-004` | `not_covered`, avec citation de la clause d'exclusion |
+| `CLM-SYN-001` | `covered`, automatic, low risk, with the deductible applied. |
+| `CLM-SYN-002` | Human review because important evidence is missing. |
+| `CLM-SYN-003` | Fraud review with flagged contradictions. A referral is not a finding of fraud. |
+| `CLM-SYN-004` | `not_covered` with the exclusion clause cited. |
 
-## Metriques a demander
+## Metrics to request
 
-### Decision et routage
+### Decisions and routing
 
-- exactitude des decisions sur le jeu de test ;
-- precision du routage automatique et de la revue humaine ;
-- taux de decisions abstention/revue humaine ;
-- taux de decisions sans citation valide, qui doit etre nul.
+- Decision accuracy on the test set.
+- Precision for automatic routing and human review.
+- Abstention and human-review rate.
+- Rate of decisions without a valid citation, which should be zero.
 
-### Fraude
+### Fraud
 
-- precision, rappel et F1 si des labels sont disponibles ;
-- matrice de confusion ;
-- distribution des scores et seuil de revue ;
-- exemples de faux positifs et faux negatifs.
+- Precision, recall, and F1 when labels are available.
+- Confusion matrix.
+- Score distribution and review threshold.
+- Examples of false positives and false negatives.
 
-### Extraction et preuves
+### Extraction and evidence
 
-- exact match ou precision/rappel des champs extraits ;
-- taux de citations existantes dans l'EvidenceStore ;
-- taux de citations qui soutiennent effectivement la conclusion ;
-- nombre d'erreurs de schema et de sorties regenerees.
+- Exact match or precision and recall for extracted fields.
+- Rate of citations that resolve to evidence in the EvidenceStore.
+- Rate of citations that actually support the conclusion.
+- Count of schema errors and regenerated outputs.
 
-### Exploitation
+### Operations
 
-- latence moyenne et p95 par dossier ;
-- taux d'echec par agent ;
-- cout estime par dossier ;
-- comportement lorsqu'une image, un document ou le modele est indisponible.
+- Mean and p95 latency per dossier.
+- Failure rate per agent.
+- Estimated cost per dossier.
+- Behavior when an image, document, or model is unavailable.
 
-## Seuils indicatifs pour la discussion
+## Suggested review thresholds
 
-Ces seuils ne remplacent pas la grille de notation. Ils aident a interpreter les resultats :
+Use the scoring rubric for the final grade. These guidelines help interpret the results.
 
-- 100 % des citations doivent pointer vers une preuve existante ;
-- 100 % des cas ambigus doivent pouvoir etre envoyes en revue humaine ;
-- aucune decision de fraude ne doit etre presentee comme une certitude ;
-- les equipes doivent mesurer leurs resultats sur des cas non utilises pour regler les prompts ;
-- une solution plus lente mais tracable peut etre meilleure qu'une solution rapide et non explicable.
+- 100% of citations should resolve to existing evidence.
+- 100% of ambiguous cases should be eligible for human review.
+- Present fraud signals as reasons for review.
+- Measure results on cases excluded from prompt tuning.
+- Consider traceability when comparing systems with different processing times.
 
-## Code a examiner
+## Code to review
 
-Pendant la soutenance, demander a voir :
+During the presentation, ask to see:
 
-- le schema Pydantic ou JSON de l'EvidenceStore ;
-- le validateur qui rejette une citation inexistante ;
-- l'orchestrateur qui gere les erreurs et la revue humaine ;
-- le calcul du score de fraude et ses signaux ;
-- les tests automatises des quatre cas et d'au moins une perturbation.
+- The EvidenceStore Pydantic or JSON schema.
+- The validator that rejects nonexistent citations.
+- The orchestration code that handles errors and human review.
+- The fraud-score calculation and its signals.
+- Automated tests for the four cases and at least one perturbation.

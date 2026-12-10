@@ -1,15 +1,14 @@
 # Evaluation
 
-## Grille de notation
+## Scoring rubric
 
-| Critere | Points |
+| Criterion | Points |
 | --- | ---: |
-| Fonctionnement et completude du prototype | 25 |
-| Qualite de l'approche multimodale | 20 |
-| Pertinence de la fraude et de la decision | 15 |
-| Rigueur des mesures et de l'evaluation | 15 |
-| Tracabilite et explicabilite | 10 |
-| Qualite du code et de la documentation | 10 |
-| Presentation et demonstration | 5 |
+| Prototype functionality and completeness | 25 |
+| Quality of the multimodal approach | 20 |
+| Quality of fraud assessment and decision-making | 15 |
+| Rigor of measurement and evaluation | 15 |
+| Traceability and explainability | 10 |
+| Code and documentation quality | 10 |
+| Presentation and demonstration | 5 |
 | **Total** | **100** |
-

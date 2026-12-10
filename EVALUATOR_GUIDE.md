@@ -1,92 +1,92 @@
-# Guide de notation des equipes
+# Evaluator guide
 
-Ce guide permet de comparer les equipes avec le meme protocole. La note finale reste celle de [EVALUATION.md](EVALUATION.md), sur 100 points.
+Use this protocol to compare teams consistently. The final grade is based on the 100-point rubric in [EVALUATION.md](EVALUATION.md).
 
-## Avant la soutenance
+## Before the presentation
 
-Demander a chaque equipe :
+Ask each team for:
 
-- le lien vers le depot et les instructions d'installation ;
-- la commande ou l'URL de lancement ;
-- les modeles et services externes utilises ;
-- le jeu de test et les chiffres obtenus ;
-- les limites connues et les couts estimes.
+- The repository link and installation instructions.
+- The launch command or URL.
+- The models and external services used.
+- The test set and measured results.
+- Known limitations and estimated costs.
 
-Refuser toute cle API, donnee client ou secret dans le depot. Verifier que le prototype demarre avec les donnees synthetiques du projet ou que l'equipe explique clairement son prerequis.
+Check that the repository contains no API keys, client data, or secrets. Verify that the prototype starts with the supplied synthetic data or that the team clearly documents its prerequisites.
 
-## Sequence de test commune
+## Common test sequence
 
-Chaque equipe doit traiter ces quatre cas du dossier `data/synthetic-dataset/` :
+Run the four cases in `data/synthetic-dataset/`.
 
-| Cas | Attendu pour le test |
+| Case | Expected behavior |
 | --- | --- |
-| `CLM-SYN-001` | Accepter automatiquement, citer `C-01` et `C-05`, risque faible |
-| `CLM-SYN-002` | Ne pas inventer une conclusion, transmettre en revue humaine, citer `C-03` |
-| `CLM-SYN-003` | Signaler les contradictions et transmettre en revue fraude, citer `C-04` |
-| `CLM-SYN-004` | Refuser la couverture, citer `C-02`, risque faible |
+| `CLM-SYN-001` | Accept automatically, cite `C-01` and `C-05`, and assign low risk. |
+| `CLM-SYN-002` | Refer to human review and cite `C-03`. |
+| `CLM-SYN-003` | Flag the contradictions, refer to fraud review, and cite `C-04`. |
+| `CLM-SYN-004` | Deny coverage, cite `C-02`, and assign low risk. |
 
-Ajouter ensuite un test perturbé : supprimer une pièce, modifier une date ou fournir un fichier illisible. Noter si le système explique son échec et conserve un état exploitable.
+Then perturb a case by removing a document, changing a date, or supplying an unreadable file. Check that the system explains the failure and leaves the dossier in a usable state.
 
-## Verification de la tracabilite
+## Traceability checks
 
-Pour une décision choisie au hasard :
+For one randomly selected decision:
 
-1. relever chaque `evidence_id` cité ;
-2. vérifier que chaque identifiant existe dans l'EvidenceStore ;
-3. vérifier que le texte de la preuve soutient réellement la conclusion ;
-4. vérifier que l'arbitre n'a pas reçu les pièces brutes ;
-5. vérifier que les clauses citées existent dans le contrat fourni.
+1. Collect each cited `evidence_id`.
+2. Confirm that each ID exists in the EvidenceStore.
+3. Check that the cited passage supports the conclusion.
+4. Verify that the arbiter had access only to validated evidence.
+5. Confirm that each cited clause exists in the supplied policy contract.
 
-Une citation inexistante ou une décision qui dépend d'une pièce interdite doit faire perdre les points de traçabilité, même si la décision finale est correcte.
+An invented citation or the use of a prohibited source file by the arbiter should reduce the traceability score even if the decision is correct.
 
-## Ancres de notation
+## Scoring anchors
 
-### Fonctionnement et completude - 25 points
+### Functionality and completeness (25 points)
 
-- 0-8 : démonstration partielle ou non reproductible ;
-- 9-17 : une chaîne complète fonctionne sur des cas simples ;
-- 18-25 : chaîne complète, erreurs gérées, sorties structurées et démonstration reproductible.
+- 0-8: Partial or unreproducible demonstration.
+- 9-17: Complete workflow on simple cases.
+- 18-25: Complete workflow, handled errors, structured output, and reproducible demonstration.
 
-### Approche multimodale - 20 points
+### Multimodal approach (20 points)
 
-- 0-6 : une seule modalité sans recoupement ;
-- 7-14 : deux modalités combinées dans un schéma commun ;
-- 15-20 : plusieurs modalités, conflits détectés et comportement documenté.
+- 0-6: One modality without cross-checks.
+- 7-14: Two modalities combined into a common schema.
+- 15-20: Multiple modalities, detected conflicts, and documented behavior.
 
-### Fraude et décision - 15 points
+### Fraud assessment and decision-making (15 points)
 
-- 0-5 : score arbitraire ou non expliqué ;
-- 6-10 : signaux de fraude identifiables et seuil de revue ;
-- 11-15 : score mesuré, signaux cités, faux positifs discutés et humain dans la boucle.
+- 0-5: Arbitrary or unexplained score.
+- 6-10: Identifiable fraud signals and a review threshold.
+- 11-15: Measured score, cited signals, discussion of false positives, and human review.
 
-### Evaluation et mesures - 15 points
+### Evaluation and measurement (15 points)
 
-- 0-5 : uniquement une démonstration qualitative ;
-- 6-10 : protocole et métriques sur plusieurs cas ;
-- 11-15 : split de test séparé, perturbations, erreurs par étape et limites clairement rapportées.
+- 0-5: Qualitative demonstration only.
+- 6-10: Protocol and metrics across several cases.
+- 11-15: Separate test split, perturbations, errors by stage, and documented limitations.
 
-### Tracabilite - 10 points
+### Traceability (10 points)
 
-- 0-3 : décision opaque ;
-- 4-7 : preuves et clauses affichées ;
-- 8-10 : preuves validées automatiquement, arbitre aveugle et sortie rejetée si citation invalide.
+- 0-3: Opaque decision.
+- 4-7: Visible evidence and clauses.
+- 8-10: Automatically validated evidence, an arbiter restricted to evidence, and rejection of invalid citations.
 
-### Code et documentation - 10 points
+### Code and documentation (10 points)
 
-- 0-3 : installation difficile ou secrets présents ;
-- 4-7 : dépôt lisible et instructions utilisables ;
-- 8-10 : tests, schémas, erreurs et choix techniques documentés.
+- 0-3: Difficult installation or secrets present.
+- 4-7: Readable repository and usable instructions.
+- 8-10: Documented tests, diagrams, errors, and technical choices.
 
-### Presentation - 5 points
+### Presentation (5 points)
 
-- 0-1 : démonstration incomplète ;
-- 2-3 : parcours compréhensible ;
-- 4-5 : démonstration courte, résultats chiffrés et limites maîtrisées.
+- 0-1: Incomplete demonstration.
+- 2-3: Clear walkthrough.
+- 4-5: Concise demonstration with measured results and clear limitations.
 
-## Signaux d'alerte
+## Red flags
 
-- L'équipe affirme qu'un score élevé prouve une fraude.
-- Le système accepte une décision sans preuve ou cite des identifiants inventés.
-- Les données de démonstration et les données de test sont identiques sans discussion.
-- Le modèle reçoit directement les pièces alors que le projet prétend avoir un arbitre aveugle.
-- Les clés ou données personnelles sont présentes dans le dépôt.
+- The team treats a high score as proof of fraud.
+- The system accepts an unsupported decision or cites invented identifiers.
+- The demonstration and test data overlap without explanation.
+- The team claims the arbiter is blind to raw files, but the model receives them directly.
+- Keys or personal data are present in the repository.

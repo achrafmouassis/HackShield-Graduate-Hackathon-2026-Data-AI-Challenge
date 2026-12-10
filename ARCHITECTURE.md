@@ -1,48 +1,48 @@
-# Architecture de reference
+# Reference architecture
 
 ```text
-Dossier entrant
+Incoming claim
     |
     v
-Validation -> Classification -> Orchestrateur deterministe
-                                |        |        |
-                                v        v        v
-                         Image agent  PDF agent  Form/audio agent
-                                \        |        /
-                                 v       v       v
-                              EvidenceStore
-                                  |
-                 +----------------+----------------+
-                 v                                 v
-          Raisonneur contrat                 Agregateur fraude
-                 |                                 |
-                 +----------------+----------------+
-                                  v
-                         Auditeur de coherence
-                                  |
-                         Arbitre aveugle
-                                  |
-                    Decision ou revue humaine
-                                  |
-                         Lettre de sortie
+Validation -> Classification -> Deterministic orchestrator
+                                 |        |        |
+                                 v        v        v
+                           Image agent  PDF agent  Form/audio agent
+                                   \      |      /
+                                    v     v     v
+                                    EvidenceStore
+                                          |
+                         +----------------+----------------+
+                         v                                 v
+                    Policy reasoner                 Fraud aggregator
+                         |                                 |
+                         +----------------+----------------+
+                                          v
+                                   Consistency auditor
+                                          |
+                                      Blind arbiter
+                                          |
+                                 Decision or human review
+                                          |
+                                     Outcome letter
 ```
 
-## Regle d'architecture
+## Architecture rule
 
-Le coordinateur est du code. Il determine les etapes, les retries et les etats d'erreur. Un modele de langage ne doit pas decider dynamiquement quelles etapes de controle sont necessaires.
+The coordinator uses code to determine the steps, retry behavior, and error states. The language model must follow the predefined checks.
 
-## Frontiere EvidenceStore
+## EvidenceStore boundary
 
-Les specialistes lisent les pieces qui correspondent a leur role et ecrivent des preuves structurees. L'arbitre recoit uniquement le contenu valide de l'EvidenceStore. Le test minimal consiste a executer l'arbitre avec les pieces brutes indisponibles.
+Specialists read the source material for their roles and write structured evidence. The arbiter receives only the validated EvidenceStore. The minimum test runs the arbiter with the raw files unavailable.
 
-## Etats d'erreur minimaux
+## Minimum error states
 
-- `invalid_input` : dossier incomplet ou type de fichier non supporte ;
-- `low_quality` : image, audio ou document inutilisable ;
-- `extraction_failed` : extraction partielle ou en echec ;
-- `citation_invalid` : preuve citee absente de l'EvidenceStore ;
-- `needs_human_review` : ambiguite, risque eleve ou confiance insuffisante.
+- `invalid_input` indicates an incomplete dossier or an unsupported file type.
+- `low_quality` indicates an unusable image, audio recording, or document.
+- `extraction_failed` indicates a failed or partial extraction.
+- `citation_invalid` indicates that the cited evidence is missing from the EvidenceStore.
+- `needs_human_review` indicates ambiguity, high risk, or insufficient confidence.
 
-## Technologies possibles
+## Technology options
 
-Python, Pydantic, FastAPI, pytest, Next.js et TypeScript sont recommandes mais non obligatoires. LiteLLM, Transformers, Supabase et Langfuse sont des options. Une solution sans cloud est recevable si elle est reproductible.
+Python, Pydantic, FastAPI, pytest, Next.js, and TypeScript are recommended choices. LiteLLM, Transformers, Supabase, and Langfuse are optional. Reproducible local solutions are acceptable.

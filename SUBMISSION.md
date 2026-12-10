@@ -1,30 +1,32 @@
-# Checklist de rendu
+# Submission checklist
 
-## A remettre
+## Deliverables
 
-- [ ] depot lisible avec instructions d'installation ;
-- [ ] prototype executable sur au moins un dossier complet ;
-- [ ] schema ou contrat de l'EvidenceStore ;
-- [ ] au moins une decision avec citations verifiables ;
-- [ ] score de fraude et explication des signaux ;
-- [ ] cas d'erreur ou de revue humaine ;
-- [ ] evaluation avec protocole et chiffres ;
-- [ ] limites, cout, latence et risques ;
-- [ ] presentation de 5 a 8 minutes ;
-- [ ] aucune donnee personnelle ni secret dans le depot.
+- [ ] Readable repository with installation instructions.
+- [ ] Prototype that can process at least one complete dossier.
+- [ ] EvidenceStore schema or contract.
+- [ ] At least one decision with verifiable citations.
+- [ ] Fraud-risk score and an explanation of its signals.
+- [ ] Error or human-review example.
+- [ ] Evaluation protocol and measured results.
+- [ ] System limitations, cost, latency, and risks documented.
+- [ ] A 5- to 8-minute presentation.
+- [ ] Repository free of personal data and secrets.
 
-## Format de demonstration
+The organizer email also requires a PDF report describing the implementation and results. The code and relevant files belong on the team's branch in its fork. See [COLLABORATION.md](COLLABORATION.md).
 
-1. Presenter le dossier entrant.
-2. Montrer les sorties des specialistes.
-3. Montrer l'EvidenceStore et les identifiants de preuves.
-4. Afficher la decision, les citations et le score de fraude.
-5. Executer un cas degrade et expliquer le comportement attendu.
+## Demonstration format
 
-## Questions de soutenance
+1. Present the incoming dossier.
+2. Show the specialist outputs.
+3. Show the EvidenceStore and evidence IDs.
+4. Display the decision, citations, and fraud-risk score.
+5. Run a degraded case and explain the expected behavior.
 
-- Quelle partie est deterministe et quelle partie est probabiliste ?
-- Comment empechez-vous l'arbitre d'utiliser une piece brute ?
-- Comment detectez-vous une citation inventee ?
-- Quels cas doivent obligatoirement etre transmis a un humain ?
-- Qu'avez-vous mesure, et quelles erreurs restent non mesurees ?
+## Questions for the presentation
+
+- Which parts are deterministic and which parts are probabilistic?
+- How do you prevent the arbiter from accessing raw source files?
+- How do you detect an invented citation?
+- Which cases require human review?
+- What did you measure, and which errors remain unmeasured?
